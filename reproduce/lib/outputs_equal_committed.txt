@@ -18,3 +18,10 @@ b36f65ba2ecbd99bca49c71ca1766ab251af06a5 results/invariants_v042.json
 36487555bb2cc82502fbd9b1013a20845249f824 results/invariants_v042_output.txt
 a1e79874198adcedde130f47547e302dc3d3a132 results/invariants_v042_pool_sensitivity_output.txt
 734b5a06c80ccb6544e58e782e6abaa40af19676 results/mandatory_coverage_v042.json
+# Two more (28 Nov 2026). Scott's runs of 16 Nov wrote these in the clone. Commit d7bcb31 (26 Nov) made
+# them the committed copies, byte for byte (same sha256). The clone update of 28 Nov (job 793) stopped on
+# them as untracked files, the session moved them to ~/tist-repro/clones/_aside-20261128/, and the update
+# of job 806 then wrote the committed copies back. The assembly of job 808 left them out, and the check
+# (job 809) reported them as not run. The committed copies equal the moved ones.
+e101f5e6d60991d86268acafc448ce7ad29dd664 results/metadata_filter_baseline_petsim_nemotron_v042.json
+d0a82e5139154080a5d2d51b3c2a9fe54704a1a9 results/metadata_filter_baseline_toolbench_nemotron_v042.json

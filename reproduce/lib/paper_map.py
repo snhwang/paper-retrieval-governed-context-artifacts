@@ -58,7 +58,9 @@ E2E = "results/v042/e2e_rerun_all/mistral-nemo"        # part 1: the ten retriev
 E2E_HASH = "results/v042/e2e_rerun_hash/mistral-nemo"  # part 5: the hash row of the Sec 4.2 text
 E2E_LONG = "results/v042/e2e_long"                     # parts 2 to 5: one folder per part of 56_
 MONO = f"{E2E_LONG}/monolithic/evals/results"
-CAP128 = f"{E2E_LONG}/monolithic-cap128/evals/results"
+# The 128-schema figures come from the run on the monolithic row's tag (evals/cap128/PLAN.md, job 807,
+# 28 Nov 2026). The run of 23 Nov on mistral-nemo-32k gave the same per-query scores on all 1,100 queries.
+CAP128 = f"{E2E_LONG}/monolithic-cap128-131k/evals/results"
 REACT = f"{E2E_LONG}/react/results/toolbench_react_metrics_nemo-v042.json"
 E2E_SLUGS = ["bear_qwen3-0.6b_gov", "bear_qwen3-4b_gov", "bear_bge_gov", "bear_bge-m3_gov", "bear_bm25_gov",
              "qwen3-0.6b_no_gov", "qwen3-4b_no_gov", "bge-m3_no_gov", "bge_no_gov", "bm25_no_gov"]
@@ -162,6 +164,14 @@ ITEMS: list[dict] = [
                 + [f"{E2E_HASH}/bear_hash_gov.scores.json", f"{MONO}/toolbench_e2e_scores_partial.json",
                    f"{CAP128}/toolbench_e2e_scores_partial.json", f"{D}/e2e_name_collisions.json"],
      "extract": [("e2e_text", {"part": "stats"}), ("flatten", {"path": f"{D}/e2e_name_collisions.json"})]},
+    {"id": "XE2Ec", "label": "Sec 4.2, 128 against 3,225 schemas on the same queries (evals/cap128/PLAN.md)",
+     "status": "b",
+     "what": "on the queries whose gold APIs are all among the first 128 schemas: tool and exact accuracy with 128 "
+             "and with 3,225 schemas, exact McNemar tests, and the check of the 32k against the 131k run",
+     "script": "56_e2e_long_context.sh monolithic-cap128-131k (through 57_e2e_night.sh), 70_ (part derived: "
+               "derive/cap128_same_queries.py)",
+     "sources": [f"{D}/cap128_same_queries.json"],
+     "extract": [("flatten", {"path": f"{D}/cap128_same_queries.json"})]},
     {"id": "XE2Eb", "label": "Sec 4.2 end-to-end text and the Table 10 caption, numbers over Table 10 as printed",
      "status": "b",
      "what": "prompt size (82,298 cl100k, 88.3k Mistral-Nemo), the range of ungoverned exact accuracy, the share of "

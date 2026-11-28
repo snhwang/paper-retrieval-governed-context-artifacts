@@ -22,8 +22,20 @@ What was decided and done under `PLAN.md` in this folder. The plan itself is not
 - `slurm_submit.sh` gained `--night-after <job>` (f45a4c4). The night job gets `afterok:<rgc-00update>,after:790` on its own sbatch line, is submitted held, and is released only once `scontrol` shows the wait or 790 has started. Time limit 2 h, gpumem:24 (model-server confirmed).
 - Card start limit 42,000 MiB on this path. On 22 Nov the card read 39,793 MiB with 8355 stopped and 8360 up, just under 40,000 (model-server).
 
+## The runs (28 Nov 2026)
+
+- Block rgc-cap128n (check e00838b2). The first paste (job 792, 03:16 EST) stopped at the clone update (793), because two untracked files in `artifacts-wp256` equalled the copies committed in d7bcb31. The session moved them to `~/tist-repro/clones/_aside-20261128/`. Scott submitted the block again at 05:05 (job 805): 806 rgc-00update, 807 rgc-56night, 808 rgc-70, 809 rgc-90. model-server queued its end job 810 and released swap job 790.
+- IA's run 789 ended at 11:44:51 EST, earlier than expected. 790 stopped the Qwen3.8 server, and 807 ran from 11:44:52 to 11:48:00. Its serving record shows Ollama 0.40.16, `mistral-nemo-131k` 70fa1233bae2 from e7e06d107c6c, window 131,072, 8355 down at the start and the end, card 16,130 to 43,854 MiB, no cut prompts, model unloaded, exit 0. 810 then signalled 790 to start the server again.
+- 808 rgc-70 ran `derive/cap128_same_queries.py` (exit 0, `derived/cap128_same_queries.json`, artifacts b53d21b).
+  - Query set. The 24 queries whose gold APIs are all among the first 128 schemas, the same set as in the 23 Nov run.
+  - Primary, exact accuracy. 20 of 24 with 128 schemas against 6 of 24 with all 3,225. Discordant pairs 14 and 0, exact McNemar p = 1.22e-4.
+  - Secondary, tool accuracy. 23 of 24 against 6 of 24. Discordant pairs 17 and 0, p = 1.53e-5.
+  - Check, not for the paper. The 32k and 131k runs of 128 schemas differ on 0 of 1,100 queries in tool and in exact score.
+- 809 rgc-90 failed. `verify.py` found no file outside its tolerance but two required files not run, and `collect.py` found item T19 incomplete. The two files are the ones moved aside. After the update they equal the committed copies, so the assembly no longer saw them as outputs of Scott's run. This is the case `reproduce/lib/outputs_equal_committed.txt` exists for (20 Nov), and both are now listed there with their blob hashes. The moved copies have the same blobs.
+- The kit now reads the 128-schema figures from the 131k run (`paper_map.py` CAP128), and lists the comparison as item XE2Ec. `MANIFEST.md` has the rows. A check run of `collect.py` on the assembled tree (to a scratch folder) finds XE2Ea, XE2Ec and T16len complete.
+
 ## Still to do
 
-- Scott pastes the job block (`--night-after 790`), after model-server has read it. It runs `00update`, the night job with this part, `70` and `90`.
-- Send model-server the rgc-56night job id, so it can queue the end job.
+- Scott queues rgc-70 and rgc-90 again (CPU only), so his numbers file carries XE2Ec and the check passes.
+- The paper's Section 4.2 paragraph follows the plan.
 - After the runs, the paper text, `collect.py` and `MANIFEST.md` follow the plan.
