@@ -243,6 +243,8 @@ for s in 65tag 65cpu 65gpu 65nem 65an; do PLAN[$s]=$AUTH_PLAN; done
 E2E_PLAN_FILE=$ART/evals/e2e_rerun/PLAN.md
 E2E_PLAN="end-to-end rerun PLAN.md v$(grep -o 'version [0-9]*' "$E2E_PLAN_FILE" | head -1 | cut -d' ' -f2) sha256 $(tr -d '\r' < "$E2E_PLAN_FILE" | sha256sum | cut -c1-8), $KIT_PLAN"
 for s in 50all 50hash 56cap128 56tag-g12 56meas-g12 56g12s 56g12n 56tag-nemo 56tag-g31 56night; do PLAN[$s]=$E2E_PLAN; done
+# The 128-schema run on the 131k tag has its own plan (approved by Scott on 28 Nov 2026), by the same rule.
+CAP128_PLAN="cap128 PLAN.md sha256 $(tr -d '\r' < "$ART/evals/cap128/PLAN.md" | sha256sum | cut -c1-8)"
 # Card gates for GPU steps under Slurm (model-server, 16 Nov). The card has 97,887 MiB. Windows' desktop
 # takes about 6 GB beside the containers' 67.5 GB, so the 30 Oct start limit (67,000) cannot be met with
 # Scott's windows open. Start at 97,887 - gpumem*1024 - 2,048 or less, and stop above 94,000. The Ollama
@@ -300,6 +302,11 @@ if [[ $ONLY == *" 56night "* ]]; then
     [ "$DRY" = 1 ] || [ "$TEST" = 1 ] || scancel "$jid"
   done < <(squeue -h -u "$(id -un)" -o "%i %j %T %v" 2>/dev/null)
   PURPOSE[56night]="TIST paper revision: long-context end-to-end reruns on BEAR 0.4.2 in the booked night $RGC_RES, with the Qwen3.8 server down. One job runs these parts of 56_e2e_long_context.sh in order, skips the ones already done, and stops by ${RGC_NIGHT_END:-06:40}. Parts: $RGC_PARTS"
+  # A night that runs the 131k run of 128 schemas names that part's plan as well (both, if the night mixes parts).
+  if [[ " $RGC_PARTS " == *" monolithic-cap128-131k "* ]]; then
+    if [ "$(echo $RGC_PARTS)" = monolithic-cap128-131k ]; then PLAN[56night]="$CAP128_PLAN, $KIT_PLAN"
+    else PLAN[56night]="$CAP128_PLAN, $E2E_PLAN"; fi
+  fi
   EXTRA=(--reservation="$RGC_RES" --begin="$RES_START" --deadline="$(date -d "@$((NIGHT_END_S + 900))" +%FT%T)")
   sub 56night 4 6G "$(printf '%d:%02d:00' $((NIGHT_MIN / 60)) $((NIGHT_MIN % 60)))" "gpumem:24" "$(dep afterok:00update)" "$NOFREEZE" \
     env REPRO_GPU_START_MIB=40000 REPRO_GPU_STOP_MIB=94000 REPRO_NIGHT_END="$NIGHT_END" bash reproduce/57_e2e_night.sh $RGC_PARTS
@@ -310,7 +317,7 @@ sub 65cpu  12 24G 12:00:00   ""            "$(dep afterok:65tag afterany:15fill)
 sub 65gpu   4 16G 06:00:00   "gpumem:14"   "$(dep 'afterok:65tag 20')"                 "$NOFREEZE" $(gate 14) bash reproduce/65_authorship.sh --part gpu
 sub 65nem   2 8G  01:30:00   "embed8360:1" "$(dep 'afterok:65tag 30')"                 "$NOFREEZE" bash reproduce/65_authorship.sh --part nemotron
 sub 65an    2 8G  00:45:00   ""            "$(dep 'afterok:10 20 30 65cpu 65gpu 65nem')" ""        bash reproduce/65_authorship.sh --part analyze
-sub 70      4 16G 01:30:00   ""            "$(dep afterok:00update 'afterany:10 15 15fill 20 30 40 50 50hash 56cap128 65an')" ""    bash reproduce/70_assemble.sh
+sub 70      4 16G 01:30:00   ""            "$(dep afterok:00update 'afterany:10 15 15fill 20 30 40 50 50hash 56cap128 56night 65an')" ""    bash reproduce/70_assemble.sh
 sub 80      1 2G  00:15:00   ""            ""                                         ""          bash reproduce/80_figures.sh
 sub 90      2 8G  00:30:00   ""            "$(dep 'afterany:70 80')"                   ""          bash reproduce/90_verify.sh
 [ "$DRY" = 1 ] && echo "(dry run: nothing submitted. <rgc-NN> stands for that step's job id)"

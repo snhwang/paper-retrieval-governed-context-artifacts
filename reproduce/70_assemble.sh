@@ -16,6 +16,9 @@
 #       derive/composer_tests.py       Sec 3.3, the eight emit_tool_summary tests in BEAR v0.4.2
 #       derive/tool_summary_tokens.py  Sec 3.3, tokens the tool summary adds per tool
 #       evals/diag_gate_coverage.py    Sec 4.6 and Supplement Sec S2, no gold API gated out
+#       derive/cap128_same_queries.py  Sec 4.2, 128 against 3,225 schemas on the same queries
+#                                      (evals/cap128/PLAN.md). Only once 57_ has run the part
+#                                      monolithic-cap128-131k
 # Then it gathers everything into $REPRO_OUT/assembled/, laid out like this repo, so
 # verify.py and collect.py can read it:
 #   results/v042/           evals/wp0_v040/assemble_v040.py (WP0 stage, lists, WP4,
@@ -127,6 +130,13 @@ for part in $PARTS; do
       rstep derive-composer-tests -C "$A0" -- capped 2G -- "$REPRO_PY" reproduce/derive/composer_tests.py         --bear "$BEAR_SRC" --out "$DV/composer_tests.json"
       rstep derive-tool-summary-tokens -C "$A0" -- capped 4G -- "$REPRO_PY" reproduce/derive/tool_summary_tokens.py         --out "$DV/tool_summary_tokens.json"
       rstep derive-gate-coverage -C "$A0" -- capped 4G -- "$REPRO_PY" evals/diag_gate_coverage.py         --out "$DV/gate_coverage.json"
+      # evals/cap128/PLAN.md, Part 2. It needs the 131k run of 128 schemas, which a booked night makes.
+      if [ "$DRY_RUN" = 1 ] || [ -f "$REPRO_OUT/e2e_long/monolithic-cap128-131k/.copied" ]; then
+        rstep derive-cap128-same-queries -C "$A0" -- capped 2G -- "$REPRO_PY" reproduce/derive/cap128_same_queries.py \
+          --e2e-long "$REPRO_OUT/e2e_long" --out "$DV/cap128_same_queries.json"
+      else
+        warn "derive-cap128-same-queries skipped: the part monolithic-cap128-131k has not run yet (evals/cap128/PLAN.md)"
+      fi
       ;;
     compare)
       if [ "$DRY_RUN" = 0 ] && [ ! -d "$ST/v042L" ]; then

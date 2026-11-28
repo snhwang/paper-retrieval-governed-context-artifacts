@@ -1,38 +1,34 @@
 # Plan: Pet Simulation list lengths (TIST round 2)
 
-Status. A draft for Scott's approval by sha256. Written 28 Nov 2026 by the paper-RGC session.
+Status. Version 2, 28 Nov 2026, a draft for Scott's approval by sha256. Version 1 (sha256 248be009) was approved by Scott on 28 Nov 2026 ("approve both"). See Changes. Written by the paper-RGC session.
 
 ## Why
 
-A second external critique (`Review RGC.pdf` in the paper folder, 28 Nov 2026) found that Appendix B explained BGE's strict F1 of 0.668 as a ceiling. Precision divides by the number of items returned, not by k (`evals/eval_retrieval.py`, `compute_metrics`). So the ceiling holds only for ten-item lists, and BM25 (0.875) and hash (0.845) are above it. The manuscript (paper repo 7fc4f6a) now says that their lists "may be shorter" and that list lengths were not counted. This plan counts them.
+A second external critique (`Review RGC.pdf` in the paper folder, 28 Nov 2026) found that Appendix B explained BGE's strict F1 of 0.668 as a ceiling. Precision divides by the number of items returned, not by k (`evals/eval_retrieval.py`, `compute_metrics`). So the ceiling holds only for ten-item lists, and BM25 (0.875) and hash (0.845) are above it. The manuscript (paper repo 7fc4f6a) now says that their lists "may be shorter" and that list lengths were not counted. This plan reports them.
 
-The saved Table 19 files (`assembled/results/v042/v042/gov_ablation_{lex,dense,q4b}/governance_ablation_*.json`, from Scott's kit run of 16 Nov 2026) hold mean F1 only, with no per-query lists. So the retrievals must be run again to count.
+## Source (no new run)
 
-## What runs
-
-- A new script, `evals/petsim_list_lengths.py`. It changes no existing script. It builds each retriever with `eval_governance_ablation.make_retriever`, on the same corpus, at the same three governance levels (full, mandatory only, none), with k = 10, threshold 0.3 and priority weight 0.3, on the same four query sets (standard, paraphrase, no-tag, complex).
-- For each backend, level, query set and query it records the number of items returned, how many of those are mandatory items beyond k, the relevant items found, precision, recall and strict F1.
-- Six backends, in the three lanes of Table 19's runs: lex (BM25, hash), dense (BGE, BGE-M3, Qwen3-Embedding-0.6B) and q4b (Qwen3-Embedding-4B).
-- Host and environment as in Table 19's runs: the workstation, WSL, the kit's venv `~/.venvs/tist-repro` with BEAR 0.4.2, CPU only, under `tist-capped`. One lane at a time.
-- Scott queues it as one Slurm job, from a block made with `jobspec.py`. Expected time is minutes per lane.
-
-## Reproduction check (fixed before the run)
-
-For every backend, level and query set, the mean strict F1 must equal the value in Scott's saved file to within 1e-9. If any cell differs, nothing goes into the paper, and the difference goes to Scott first.
+- The list lengths are already in Scott's run of 16 Nov 2026. `evals/eval_governance_ablation.py` writes a `token_efficiency` block. For each backend, `compute_token_efficiency` retrieves the 60 standard queries with `make_retriever(corpus, key, ["safety"])` and records the mean of `len(result)` as `instructions`.
+- That is the full-governance setting of the Appendix B F1 values. It uses the same corpus, mandatory tags, k = 10, threshold 0.3 and priority weight 0.3, with BEAR 0.4.2.
+- The values are `token_efficiency["BEAR + <backend>"]["instructions"]` in the three saved files `assembled/results/v042/v042/gov_ablation_{lex,dense,q4b}/governance_ablation_*.json`. Between them these cover BM25, hash, BGE, BGE-M3, Qwen3-Embedding-0.6B and Qwen3-Embedding-4B.
+- Scott's numbers file of job 90 (`numbers/numbers.json`) lists every value of these files, so the six numbers are already on his record.
 
 ## What the paper reports
 
-- Appendix B. Under full governance on the 60 standard queries, the mean number of items returned for each of the six backends, with precision and recall beside it. This is a sentence, or a column in Table 19 if six numbers read better that way.
-- The Appendix B sentences that now say "may be shorter" and "were not counted" are replaced by what the counts show, whichever way they come out. If BM25's and hash's lists are not shorter, the text says so and drops the list-length explanation.
+- Appendix B. The mean number of items returned under full governance on the 60 standard queries, for each of the six backends, to one decimal. This is a sentence, or a column in Table 19 if six numbers read better that way.
+- The Appendix B sentences that now say "may be shorter" and "were not counted" are replaced by what the means show, whichever way they come out. If BM25's and hash's lists are not shorter, the text says so and drops the list-length explanation.
 - Section 4.4. The sentence on BM25's lead is changed to match.
-- The other levels and query sets go in the artifacts only.
+- There is no CI, because the saved value is a mean over the queries without the per-query counts.
 
-## Outputs
+## Kit
 
-- `$REPRO_OUT/listlen/petsim_list_lengths_{lex,dense,q4b}.json`, each with a provenance block (host, user, BEAR version and path, commit, command, start and end time).
-- Mean list lengths get 95% bootstrap CIs (10,000 resamples, seed 42), as elsewhere in the paper.
-- `reproduce/collect.py` and `reproduce/MANIFEST.md` gain the new outputs.
+- `reproduce/collect.py` names the six values with their source, so the paper's map points to them.
+- `reproduce/MANIFEST.md` gains a row for them.
 
 ## Not in this plan
 
-No new corpus, query, backend or setting. No reported F1 changes.
+No run, and no new corpus, query, backend or setting. No reported F1 changes. Precision and recall beside the list lengths are left out, since the saved files hold neither per backend and level.
+
+## Changes
+
+- Version 2 (28 Nov 2026). Version 1 said the saved Table 19 files hold mean F1 only and that the retrievals had to run again. That was wrong. The session had not read `compute_token_efficiency`, which records the mean list length in the same run and setting. Version 2 reads those values and drops the rerun, its reproduction check, the per-query records, and precision and recall. Nothing had been built or run under version 1.

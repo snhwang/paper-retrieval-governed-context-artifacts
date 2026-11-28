@@ -35,7 +35,8 @@
 #   neither, there is no end and no part is stopped.
 #   It loads nothing itself, and it stops and starts no server.
 # Parts: measure-nemo measure-g31 monolithic react g31-scaffold g31-native, and
-#   g31-native-s1 to g31-native-s4 for single runs of the native part.
+#   g31-native-s1 to g31-native-s4 for single runs of the native part, and
+#   monolithic-cap128-131k (evals/cap128/PLAN.md).
 # Prerequisites: those of each part in 56_e2e_long_context.sh, and a booked night.
 # Exit code: 0 when every named part is done. 1 when a part failed or the card stayed busy.
 #   3 when parts are left for another night and none failed. 75 when the night did not
@@ -45,7 +46,7 @@
 #   bash reproduce/57_e2e_night.sh PART [PART...] [--dry-run]
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
-PARTS="measure-nemo measure-g31 monolithic react g31-scaffold g31-native g31-native-s1 g31-native-s2 g31-native-s3 g31-native-s4"
+PARTS="measure-nemo measure-g31 monolithic react g31-scaffold g31-native g31-native-s1 g31-native-s2 g31-native-s3 g31-native-s4 monolithic-cap128-131k"
 LIST=()
 DRY=0
 for a in "$@"; do

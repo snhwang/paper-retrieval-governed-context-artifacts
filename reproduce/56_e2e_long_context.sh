@@ -31,6 +31,12 @@
 #       against the full monolithic row. The prompt is short, so this part runs on
 #       mistral-nemo-32k (digest d79a1e80980f, window 32,768), the tag of the Table 10 rows
 #       (50_e2e_ollama.sh), and fits beside the Qwen3.8 server. Temperature 0, no seed.
+#   monolithic-cap128-131k
+#       The part monolithic-cap128 on mistral-nemo-131k (tag digest 70fa1233bae2, window
+#       131,072), the tag of the monolithic row. Against that row only the number of schemas
+#       then differs (evals/cap128/PLAN.md, approved 28 Nov 2026). Like the monolithic row it
+#       needs the Qwen3.8 server stopped, so it runs in a booked night (57_e2e_night.sh).
+#       Temperature 0, no seed. The 32k run of 23 Nov took about 2 minutes.
 #   react
 #       The one-step ReAct scaffold on Mistral-Nemo: evals/eval_toolbench_react.py
 #       --monolithic-cap 0 on mistral-nemo-131k, run label nemo-v042. Temperature 0, no seed.
@@ -85,7 +91,7 @@ repro_parse_args "$@"
 
 PARTS="tag-g12 tag-g31 tag-nemo measure-g12 measure-g31 measure-nemo monolithic react g12-scaffold g12-native g31-scaffold g31-native"
 PARTS+=" g12-native-s1 g12-native-s2 g12-native-s3 g12-native-s4 g31-native-s1 g31-native-s2 g31-native-s3 g31-native-s4"
-PARTS+=" monolithic-cap128"
+PARTS+=" monolithic-cap128 monolithic-cap128-131k"
 PART=""
 for a in "${ARGS_REST[@]}"; do
   case $a in
@@ -102,6 +108,7 @@ TAG_DIGEST=""   # set where the plan names the tag's own digest
 # M is the model's short name in the part names. SEED is sent by the sampled (Gemma) parts only.
 case $PART in
   monolithic-cap128) M=nemo BASE=mistral-nemo BASE_DIGEST=e7e06d107c6c TAG=mistral-nemo-32k LABEL=nemo-v042 SEED="" CTX=32768 TAG_DIGEST=d79a1e80980f ;;
+  monolithic-cap128-131k) M=nemo BASE=mistral-nemo BASE_DIGEST=e7e06d107c6c TAG=mistral-nemo-131k LABEL=nemo-v042 SEED="" TAG_DIGEST=70fa1233bae2 ;;
   *g12*) M=g12  BASE=gemma4:12b   BASE_DIGEST=4eb23ef187e2 TAG=gemma4-12b-131k   LABEL=g4-12b-v042 SEED=20261120 ;;
   *g31*) M=g31  BASE=gemma4:31b   BASE_DIGEST=6316f0629137 TAG=gemma4-31b-131k   LABEL=g4-31b-v042 SEED=20261120 ;;
   *)     M=nemo BASE=mistral-nemo BASE_DIGEST=e7e06d107c6c TAG=mistral-nemo-131k LABEL=nemo-v042   SEED="" ;;
@@ -372,7 +379,7 @@ elif [ "$KIND" = run ]; then
     monolithic)
       rstep "$PART" -C "$RUN_CLONE" -- "${GUARD[@]}" python evals/eval_toolbench_e2e.py --backends none \
         --monolithic-cap 0 --base-url "$BASE_URL" --model "$TAG" ;;
-    monolithic-cap128)
+    monolithic-cap128|monolithic-cap128-131k)
       rstep "$PART" -C "$RUN_CLONE" -- "${GUARD[@]}" python evals/eval_toolbench_e2e.py --backends none \
         --monolithic-cap 128 --base-url "$BASE_URL" --model "$TAG" ;;
     react)
