@@ -316,8 +316,10 @@ if [[ $ONLY == *" 56night "* ]] && [ -n "$NIGHT_AFTER" ]; then
   NDP=$(dep afterok:00update)
   if [ -n "$NDP" ]; then NDP+=",after:$NIGHT_AFTER"; else NDP="--dependency=after:$NIGHT_AFTER"; fi
   EXTRA=(--hold)
+  # Start limit 42,000 MiB: on 22 Nov the card read 39,793 MiB with 8355 stopped and 8360 up, just
+  # under 40,000 (model-server, 28 Nov). Mistral-Nemo at 131,072 adds about 28,200 MiB, far below the stop limit.
   sub 56night 4 6G 02:00:00 "gpumem:24" "$NDP" "$NOFREEZE" \
-    env REPRO_GPU_START_MIB=40000 REPRO_GPU_STOP_MIB=94000 bash reproduce/57_e2e_night.sh $RGC_PARTS
+    env REPRO_GPU_START_MIB=42000 REPRO_GPU_STOP_MIB=94000 bash reproduce/57_e2e_night.sh $RGC_PARTS
   EXTRA=()
   if [ "$DRY" = 0 ] && [ "$TEST" = 0 ]; then
     NJ=${ID[56night]}

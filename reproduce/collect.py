@@ -693,11 +693,29 @@ def ex_latency(ctx, it, a, res):
                                           a["path"], f"column {col}"))
 
 
+def ex_list_lengths(ctx, it, a, res):
+    """evals/listlen/PLAN.md v2: the mean number of items each backend returns under full governance on the
+    60 standard Pet Simulation queries. eval_governance_ablation.compute_token_efficiency records it as
+    token_efficiency["BEAR + <backend>"]["instructions"], in the run and setting of Table 19's F1 values."""
+    p, where = ctx.find(a["path"], it["status"])
+    if p is None:
+        res["missing"].append(a["path"])
+        return
+    te = ctx.json(p).get("token_efficiency") or {}
+    rows = [(k, v) for k, v in te.items() if k.startswith("BEAR + ") and isinstance(v, dict) and "instructions" in v]
+    if not rows:
+        res["missing"].append(f"{a['path']} (token_efficiency, instructions)")
+    for k, v in rows:
+        res["numbers"].append(num(f"{k[len('BEAR + '):]}: mean items returned, full governance, 60 standard queries",
+                                  v["instructions"], a["path"], f"/token_efficiency/{k}/instructions"))
+
+
 EXTRACTORS = {"flatten": ex_flatten, "text": ex_text, "csv": ex_csv, "toolbench_table": ex_toolbench_table,
               "cross_backend": ex_cross_backend, "mand_only": ex_mand_only, "e2e_rerun": ex_e2e_rerun,
               "s1_grid": ex_s1_grid, "prompt_size": ex_prompt_size, "semantic_stats": ex_semantic_stats,
               "e2e_text": ex_e2e_text, "transfer_table": ex_transfer_table, "retrieval_log": ex_retrieval_log,
-              "tool_scaling_log": ex_tool_scaling_log, "novel_mcnemar": ex_novel_mcnemar, "latency": ex_latency}
+              "tool_scaling_log": ex_tool_scaling_log, "novel_mcnemar": ex_novel_mcnemar, "latency": ex_latency,
+              "list_lengths": ex_list_lengths}
 
 
 # ---------------------------------------------------------------------------
