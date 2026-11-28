@@ -91,6 +91,11 @@
 #     so a step that already completed ends at once.
 #   RGC_RES=rgc-mon23 RGC_PARTS="measure-nemo react" bash reproduce/slurm_submit.sh --only "00update 56tag-nemo 56night"
 #     # the clone update, a tag, and one job for the booked night rgc-mon23
+#   RGC_PARTS=monolithic-cap128-131k bash reproduce/slurm_submit.sh --only "00update 56night 70 90" --night-after 812
+#     # no reservation: the night job waits for the model-server session's swap job 812 to start
+#     # (the plain "after", on that job's sbatch line only). It is submitted held, and released once
+#     # Slurm shows that wait or the swap job has started. Its time limit is 2 h, and the night ends
+#     # 8 minutes before that. The model-server session's end job starts the server again after it.
 #   bash reproduce/slurm_submit.sh --test-only --only "..."  # ask Slurm whether it would accept each
 #     job and when it could start. Submits nothing. Dependencies are left out of the test.
 #   bash reproduce/slurm_submit.sh --cancel-all   # cancel every kit job, running ones too, wait
@@ -100,12 +105,14 @@
 # parent=<id>. There is no via= or requested= here, by design (Scott, 16 Nov).
 set -uo pipefail
 ART=$(cd "$(dirname "$0")/.." && pwd)
-DRY=0 ONLY="" REPLACE=0 CANCEL_ALL=0 TEST=0
+DRY=0 ONLY="" REPLACE=0 CANCEL_ALL=0 TEST=0 NIGHT_AFTER=""
 EXTRA=()   # more sbatch options for the steps submitted while it is set (the night steps)
 while [ $# -gt 0 ]; do
   case $1 in
     -n|--dry-run) DRY=1 ;;
     --only) ONLY=" $2 "; shift ;;
+    --night-after) NIGHT_AFTER=$2; shift
+      [[ $NIGHT_AFTER =~ ^[0-9]+$ ]] || { echo "--night-after takes a job id, not '$NIGHT_AFTER'" >&2; exit 2; } ;;
     --replace) REPLACE=1 ;;
     --test-only) TEST=1 ;;
     --cancel-all) CANCEL_ALL=1 ;;
@@ -114,6 +121,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+[ -z "$NIGHT_AFTER" ] || [[ $ONLY == *" 56night "* ]] || { echo "--night-after is for the step 56night, which --only does not name" >&2; exit 2; }
 AFTER_HERMES=${RGC_AFTER_HERMES:-nohermes:1}
 OUT=${REPRO_OUT:-$HOME/tist-repro}/logs/slurm
 [ "$DRY" = 1 ] || mkdir -p "$OUT"
@@ -282,11 +290,49 @@ fi
 # missing fails its own checks, and the other parts still run. Without RGC_PARTS the job gets every
 # night part in the plan's order, with the short runs of the 31B native part before the long ones.
 if [[ $ONLY == *" 56night "* ]]; then
-  [ -n "${RGC_RES:-}" ] || { echo "56night needs RGC_RES=<reservation>, a night the model-server session booked" >&2; exit 1; }
+  if [ -n "$NIGHT_AFTER" ]; then
+    [ -z "${RGC_RES:-}" ] || { echo "56night takes RGC_RES or --night-after, not both" >&2; exit 1; }
+  else
+    [ -n "${RGC_RES:-}" ] || { echo "56night needs RGC_RES=<reservation>, a night the model-server session booked, or --night-after <its swap job>" >&2; exit 1; }
+  fi
   RGC_PARTS=${RGC_PARTS:-measure-nemo measure-g31 react monolithic g31-scaffold g31-native-s1 g31-native-s3 g31-native-s2 g31-native-s4}
   for p in $RGC_PARTS; do
     [[ " $(sed -n 's/^PARTS="\(.*\)"$/\1/p' "$ART/reproduce/57_e2e_night.sh") " == *" $p "* ]] || { echo "56night: $p is not a part of 57_e2e_night.sh" >&2; exit 1; }
   done
+  # A night that runs the 131k run of 128 schemas names that part's plan as well (both, if the night mixes parts).
+  if [[ " $RGC_PARTS " == *" monolithic-cap128-131k "* ]]; then
+    if [ "$(echo $RGC_PARTS)" = monolithic-cap128-131k ]; then PLAN[56night]="$CAP128_PLAN, $KIT_PLAN"
+    else PLAN[56night]="$CAP128_PLAN, $E2E_PLAN"; fi
+  fi
+fi
+if [[ $ONLY == *" 56night "* ]] && [ -n "$NIGHT_AFTER" ]; then
+  # No reservation (model-server, 28 Nov 2026). The model-server session's swap job NIGHT_AFTER stops the
+  # Qwen3.8 server once the job before it ends. This job may start once the swap job has started (the plain
+  # "after", not "afterok"). 57_ then waits up to REPRO_NIGHT_WAIT_MIN (40) minutes for the server to go
+  # down, and the night's end is 8 minutes before this job's own end. The model-server session's end job,
+  # queued after this one, starts the server again. The job is submitted held and released only once
+  # Slurm shows the dependency on the swap job.
+  PURPOSE[56night]="TIST paper revision: long-context end-to-end reruns on BEAR 0.4.2 once swap job $NIGHT_AFTER of the model-server session has stopped the Qwen3.8 server. One job runs these parts of 56_e2e_long_context.sh in order and skips the ones already done. Parts: $RGC_PARTS"
+  NDP=$(dep afterok:00update)
+  if [ -n "$NDP" ]; then NDP+=",after:$NIGHT_AFTER"; else NDP="--dependency=after:$NIGHT_AFTER"; fi
+  EXTRA=(--hold)
+  sub 56night 4 6G 02:00:00 "gpumem:24" "$NDP" "$NOFREEZE" \
+    env REPRO_GPU_START_MIB=40000 REPRO_GPU_STOP_MIB=94000 bash reproduce/57_e2e_night.sh $RGC_PARTS
+  EXTRA=()
+  if [ "$DRY" = 0 ] && [ "$TEST" = 0 ]; then
+    NJ=${ID[56night]}
+    NDL=$(scontrol show job "$NJ" 2>/dev/null | grep -o 'Dependency=[^ ]*' | head -1 | cut -d= -f2-)
+    NST=$(scontrol show job "$NIGHT_AFTER" 2>/dev/null | grep -o 'JobState=[^ ]*' | head -1 | cut -d= -f2)
+    # Slurm can drop a dependency that is already met, so a swap job that has started may not show.
+    if [[ $NDL =~ (^|,)after:$NIGHT_AFTER([^0-9]|$) ]] || [[ $NST =~ ^(RUNNING|COMPLETING|COMPLETED)$ ]]; then
+      scontrol release "$NJ" || { echo "rgc-56night: job $NJ could not be released. It stays held." >&2; exit 1; }
+      echo "rgc-56night: job $NJ released (Dependency=${NDL:-none}, swap job $NIGHT_AFTER is ${NST:-unknown})"
+    else
+      echo "rgc-56night: job $NJ shows Dependency=${NDL:-none} and swap job $NIGHT_AFTER is ${NST:-unknown}, so the wait on the swap job is not shown. Cancelled, and nothing after it was submitted." >&2
+      scancel "$NJ"; exit 1
+    fi
+  fi
+elif [[ $ONLY == *" 56night "* ]]; then
   RES_START=$(scontrol show res "$RGC_RES" 2>/dev/null | grep -o 'StartTime=[^ ]*' | head -1 | cut -d= -f2)
   [ -n "$RES_START" ] || { echo "Slurm has no reservation named $RGC_RES" >&2; exit 1; }
   # The night ends at RGC_NIGHT_END (06:40) of the next morning. The model-server session starts the
@@ -302,11 +348,6 @@ if [[ $ONLY == *" 56night "* ]]; then
     [ "$DRY" = 1 ] || [ "$TEST" = 1 ] || scancel "$jid"
   done < <(squeue -h -u "$(id -un)" -o "%i %j %T %v" 2>/dev/null)
   PURPOSE[56night]="TIST paper revision: long-context end-to-end reruns on BEAR 0.4.2 in the booked night $RGC_RES, with the Qwen3.8 server down. One job runs these parts of 56_e2e_long_context.sh in order, skips the ones already done, and stops by ${RGC_NIGHT_END:-06:40}. Parts: $RGC_PARTS"
-  # A night that runs the 131k run of 128 schemas names that part's plan as well (both, if the night mixes parts).
-  if [[ " $RGC_PARTS " == *" monolithic-cap128-131k "* ]]; then
-    if [ "$(echo $RGC_PARTS)" = monolithic-cap128-131k ]; then PLAN[56night]="$CAP128_PLAN, $KIT_PLAN"
-    else PLAN[56night]="$CAP128_PLAN, $E2E_PLAN"; fi
-  fi
   EXTRA=(--reservation="$RGC_RES" --begin="$RES_START" --deadline="$(date -d "@$((NIGHT_END_S + 900))" +%FT%T)")
   sub 56night 4 6G "$(printf '%d:%02d:00' $((NIGHT_MIN / 60)) $((NIGHT_MIN % 60)))" "gpumem:24" "$(dep afterok:00update)" "$NOFREEZE" \
     env REPRO_GPU_START_MIB=40000 REPRO_GPU_STOP_MIB=94000 REPRO_NIGHT_END="$NIGHT_END" bash reproduce/57_e2e_night.sh $RGC_PARTS
