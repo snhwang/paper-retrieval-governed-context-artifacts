@@ -67,7 +67,7 @@ E2E_SLUGS = ["bear_qwen3-0.6b_gov", "bear_qwen3-4b_gov", "bear_bge_gov", "bear_b
 
 
 def s1_file(model: str, run: str) -> str:
-    """A Gemma result file of Supplement Table S1. model is 12b or 31b, run is scaffold or a native run's name."""
+    """A Gemma result file of Table 21 (Appendix E). model is 12b or 31b, run is scaffold or a native run's name."""
     if run == "scaffold":
         return f"{E2E_LONG}/g{model[:2]}-scaffold/results/toolbench_react_metrics_g4-{model}-v042-scaffold-nothink-full.json"
     return f"{E2E_LONG}/g{model[:2]}-native/results/toolbench_react_metrics_g4-{model}-v042-{run}_partial.json"
@@ -180,14 +180,14 @@ ITEMS: list[dict] = [
      "sources": ["results/v042/e2e_checks/e2e_prompt_tokens.json", "results/v042/wp4/wp4_token_efficiency.json",
                  f"{MONO}/toolbench_e2e_scores_partial.json"] + [f"{E2E}/{r}.scores.json" for r in E2E_SLUGS],
      "extract": [("prompt_size", {}), ("e2e_text", {"part": "table10"})]},
-    {"id": "T11", "label": "tab:e2e-react (table removed), ReAct numbers of Sec 4.2, Supplement Sec S1 and Supplement Table S1", "status": "b",
+    {"id": "T11", "label": "tab:e2e-react (table removed), ReAct numbers of Sec 4.2, Appendix E and Table 21 (Appendix E)", "status": "b",
      "what": "the one-step scaffold vs single-turn selection, Mistral-Nemo",
      "script": "56_e2e_long_context.sh react (through 57_e2e_night.sh)",
      "sources": [REACT],
      "extract": [("flatten", {"path": REACT})]},
-    {"id": "T12", "label": "tab:e2e-scale (Supplement Table S1)", "status": "b",
+    {"id": "T12", "label": "tab:e2e-scale (Table 21 (Appendix E))", "status": "b",
      "what": "monolithic configurations vs governance, Gemma 4 12B and 31B: the scaffold batch and the four "
-             "native runs of each model, with the paired tests of Supplement Sec S1 and the empty answers",
+             "native runs of each model, with the paired tests of Appendix E and the empty answers",
      "script": "56_e2e_long_context.sh g12-scaffold, g12-native-s1 to -s4, g31-scaffold, g31-native-s1 to -s4",
      "sources": S1_FILES,
      "extract": [("flatten", {"path": p}) for p in S1_FILES] + [("s1_grid", {})]},
@@ -213,7 +213,7 @@ ITEMS: list[dict] = [
      "sources": [f"{V}/gov_ablation_{x}/governance_ablation_{x}.json" for x in ("lex", "dense", "q4b")],
      "extract": [("flatten", {"path": f"{V}/gov_ablation_{x}/governance_ablation_{x}.json", "under": "token_efficiency"})
                  for x in ("lex", "dense", "q4b")]},
-    {"id": "T16", "label": "tab:governance-ablation (Table 18, Appendix B.1)", "status": "b",
+    {"id": "T16", "label": "tab:governance-ablation (Table 19, Appendix B.1)", "status": "b",
      "what": "panels a, b, c (F1 by level and query set, ITR in panel c)", "script": "10_ (lex042, dense042)",
      "sources": [f"{V}/gov_ablation_{x}/governance_ablation_{x}.json" for x in ("lex", "dense", "q4b")],
      "extract": [("flatten", {"path": f"{V}/gov_ablation_{x}/governance_ablation_{x}.json"}) for x in ("lex", "dense", "q4b")]},
@@ -280,7 +280,7 @@ ITEMS: list[dict] = [
      "script": "60_hermes.sh",
      "sources": ["hermes/results/stage1/tables.md", "hermes/results/stage2/tables.md"],
      "extract": [("text", {"path": "hermes/results/stage1/tables.md"}), ("text", {"path": "hermes/results/stage2/tables.md"})]},
-    {"id": "XAUTH", "label": "tab:second-tagger (Table 17, Appendix A.3) and Sec 4.1, authorship ablation (WP6): Sonnet 4.6 against Qwen3.8-27B as the tagger", "status": "b",
+    {"id": "XAUTH", "label": "tab:second-tagger (Table 18, Appendix A.3) and Sec 4.1, authorship ablation (WP6): Sonnet 4.6 against Qwen3.8-27B as the tagger", "status": "b",
      "what": "the five tag sets written again by a second model family, every call validated, tagger agreement, "
              "and MetaTool+Tags, MetaTool+QueryTags-top5 (seven backends) and Table 7 (BGE) under both taggers, "
              "with the governed-minus-ungated effect under each",
@@ -293,13 +293,13 @@ ITEMS: list[dict] = [
      "extract": [("flatten", {"path": f"{A}/tags/validation.json", "under": "targets"}),
                  ("text", {"path": f"{A}/analysis/authorship.md"})]},
     # --------------------------------------------------------------- discussion
-    {"id": "X53", "label": "Sec 4.6 and Supplement Sec S2, ToolBench-IR text", "status": "b",
+    {"id": "X53", "label": "Sec 4.6 and Appendix F, ToolBench-IR text", "status": "b",
      "what": "ToolBench-IR 0.847 alone, 0.842 governed, none of the 2,629 gold APIs gated out",
      "script": "10_ (dense042: toolllm_both), 70_ (part derived: evals/diag_gate_coverage.py --out)",
      "sources": [f"{V}/toolllm_both/toolbench_toolllm_fixed.json", f"{D}/gate_coverage.json"],
      "extract": [("flatten", {"path": f"{V}/toolllm_both/toolbench_toolllm_fixed.json"}),
                  ("flatten", {"path": f"{D}/gate_coverage.json"})]},
-    {"id": "T23", "label": "tab:transfer (Supplement Table S2)", "status": "b",
+    {"id": "T23", "label": "tab:transfer (Table 22 (Appendix F))", "status": "b",
      "what": "ToolBench-IR in and out of domain, and the off-the-shelf rows from the ungated rows of Tables 6 "
              "and 8 (not the dict hardcoded in eval_backend_transfer.py)",
      "script": "10_ (dense042: transfer_toolbench, transfer_metatool), collect.py",
@@ -307,7 +307,7 @@ ITEMS: list[dict] = [
                  f"{V}/transfer_metatool/backend_transfer_metatool_toolbench_ir_bert_based_uncased.json"]
                 + sorted(set(tb_sources("ToolBench") + tb_sources("MetaTool"))),
      "extract": [("transfer_table", {})]},
-    {"id": "T24", "label": "tab:reranker (Supplement Table S3)", "status": "b",
+    {"id": "T24", "label": "tab:reranker (Table 23 (Appendix F))", "status": "b",
      "what": "cross-encoder reranker and LlamaIndex rows, ToolBench and Pet Sim",
      "script": "10_ (dense042: reranker_*, framework_*)",
      "sources": [f"{V}/reranker_toolbench/reranker_composition_toolbench.json",
@@ -346,10 +346,13 @@ ITEMS: list[dict] = [
     {"id": "AE", "label": "Appendix C, ITR configuration", "status": "static",
      "what": "ITR settings (instruction-tool-retrieval 0.1.1). Values in T16 and T17", "script": "none",
      "sources": [], "extract": []},
-    {"id": "TM", "label": "tab:models (Table 19, Appendix D)", "status": "static",
+    {"id": "TP", "label": "tab:provides (Table 17, Section 5.2)", "status": "static",
+     "what": "what BEAR provides at each level, restating results reported in Tables 6, 9, 10 and 16 and Section 4.6",
+     "script": "none", "sources": [], "extract": []},
+    {"id": "TM", "label": "tab:models (Table 20, Appendix D)", "status": "static",
      "what": "every model with its identifier, precision or quantization, server and settings",
      "script": "none", "sources": [], "extract": []},
-    {"id": "T28", "label": "tab:alpha-sweep (Supplement Table S4)", "status": "b",
+    {"id": "T28", "label": "tab:alpha-sweep (Table 24 (Appendix G))", "status": "b",
      "what": "F1 vs alpha, five backends", "script": "10_ (dense042, lex042: alpha_sweep_*)",
      "sources": [f"{V}/alpha_sweep_dense/alpha_sweep_{b}.json" for b in ("bge", "bge-m3", "qwen3")]
                 + [f"{V}/alpha_sweep_q4b/alpha_sweep_qwen3-4b.json", f"{V}/alpha_sweep_bm25/alpha_sweep_bm25.json"],

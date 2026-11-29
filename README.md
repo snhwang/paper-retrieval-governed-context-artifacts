@@ -7,7 +7,7 @@ Licensed under the [Open Core Ventures Source Available License (OCVSAL) v1.0](L
 
 Evaluation scripts, frozen corpus, and result files for:
 
-> "Retrieval-Governed Context for Instructions and Tools in LLMs and Intelligent Agents: Declared Rules, Guarantees, and Enforcement"
+> "Retrieval-Governed Context for LLMs and Intelligent Agents: Composition Rules, Guarantees, and Scope Enforcement"
 
 Uses the BEAR library at [snhwang/bear](https://github.com/snhwang/bear), pinned to `v0.4.2`.
 
@@ -65,7 +65,7 @@ source .venv/bin/activate
 # Run the deterministic evaluations (no LLM)
 ./run_evals.sh
 
-# Add the end-to-end LLM experiments (Table 10, and the Mistral-Nemo cells of Supplement Table S1).
+# Add the end-to-end LLM experiments (Table 10, and the Mistral-Nemo cells of Table 21, Appendix E).
 # Paper-exact reproduction: Mistral-Nemo-Instruct-2407 (12B, Q4_0) served by Ollama.
 ollama pull mistral-nemo                            # ~7GB, one time
 OLLAMA_CONTEXT_LENGTH=131072 ollama serve           # in one shell (fits the ~82k monolithic prompt)
@@ -112,7 +112,7 @@ selected with `--base-url` / `--model`.
 
 ## Serving the model
 
-Table 10 and the Mistral-Nemo cells of Supplement Table S1 were produced with
+Table 10 and the Mistral-Nemo cells of Table 21 (Appendix E) were produced with
 **Mistral-Nemo-Instruct-2407 (12B) at `Q4_0` quantization, served by
 [Ollama](https://ollama.com)**. The Gemma 4 cells of Table S1 came from Ollama
 too (`gemma4:12b`, `gemma4:31b`). The revision reran every end-to-end result in
@@ -120,7 +120,7 @@ November 2026 on tags that add only a fixed window to these builds
 (`mistral-nemo-32k`, `mistral-nemo-131k`, `gemma4-12b-131k`, `gemma4-31b-131k`).
 `results/v042/README_E2E_RERUNS.md` lists each run with its tag, digest, window
 and seed. The Hermes experiment
-(Table 16) and the second tagger (Table 17) use a different server, described in
+(Table 16) and the second tagger (Table 18) use a different server, described in
 `hermes/REPRODUCE.md` and `evals/authorship/README.md`.
 
 Serve Mistral-Nemo as follows.
@@ -247,11 +247,11 @@ the script's header. Serving `bf16` needs ~24GB of weights against `Q4_0`'s
 
 ## Table-to-Script Mapping
 
-This map follows the revised manuscript (TIST round 2) as built on 23 Nov 2026. The article has Tables 1 to 19, and its online Supplement has Tables S1 to S4. Every retrieval result and every end-to-end result of the revision runs on BEAR v0.4.2. The end-to-end results (Table 10, the end-to-end text of Section 4.2 and Supplement Table S1) were rerun in November 2026 under `evals/e2e_rerun/PLAN.md`, and `results/v042/README_E2E_RERUNS.md` lists those runs. `reproduce/` reruns all of them by hand and records each run. `reproduce/MANIFEST.md` is the full map. It covers every table, figure and in-text number, the exact command, the output file, and whether a number comes from this revision or is kept from the July and August 2026 runs. Static tables and the figures have no backing script.
+This map follows the revised manuscript (TIST round 2) as built on 28 Nov 2026. The article has Tables 1 to 24. Appendices E to G, with Tables 21 to 24, were an online Supplement until 28 Nov. Every retrieval result and every end-to-end result of the revision runs on BEAR v0.4.2. The end-to-end results (Table 10, the end-to-end text of Section 4.2 and Table 21, Appendix E) were rerun in November 2026 under `evals/e2e_rerun/PLAN.md`, and `results/v042/README_E2E_RERUNS.md` lists those runs. `reproduce/` reruns all of them by hand and records each run. `reproduce/MANIFEST.md` is the full map. It covers every table, figure and in-text number, the exact command, the output file, and whether a number comes from this revision or is kept from the July and August 2026 runs. Static tables and the figures have no backing script.
 
 The kit files (`reproduce/MANIFEST.md`, `reproduce/README.md`, `reproduce/lib/paper_map.py`) follow the same numbering. `run_evals.sh` still prints the table numbers of the first submission in its progress lines. Labels and kit ids do not change. T14 and T15 belong to tables that the revision later removed. Their scripts and committed outputs remain. The kit's other ids are in-text numbers, listed in the MANIFEST.
 
-The paper prints three backend labels differently from the scripts and the result files. Nemotron-Embed, Qwen3-Emb-0.6B and Qwen3-Emb-4B in the paper are `Nemotron`, `Qwen3-0.6B` and `Qwen3-4B` in the result keys (for example `BEAR+Qwen3-4B (gov)`), and `nemotron`, `qwen3-0.6b` and `qwen3-4b` in the backend options. The models are the same. The paper's labels say that they are embedding models. Appendix D of the paper (Table 19) lists every model with its identifier, precision or quantization, server and settings.
+The paper prints three backend labels differently from the scripts and the result files. Nemotron-Embed, Qwen3-Embedding-0.6B and Qwen3-Embedding-4B in the paper are `Nemotron`, `Qwen3-0.6B` and `Qwen3-4B` in the result keys (for example `BEAR+Qwen3-4B (gov)`), and `nemotron`, `qwen3-0.6b` and `qwen3-4b` in the backend options. The models are the same. The paper's labels say that they are embedding models. Appendix D of the paper (Table 19) lists every model with its identifier, precision or quantization, server and settings.
 
 | Paper | Label | Backing script(s) in `evals/` | Kit script | Kit id | LLM required |
 |:--|:--|:--|:--|:--|:--:|
@@ -266,7 +266,7 @@ The paper prints three backend labels differently from the scripts and the resul
 | Table 7 | `tab:toolbench-inferred` | `eval_toolbench_inferred_categories.py`, `eval_toolbench_multitag_categories.py`, `eval_toolbench_top5_categories.py` (categories cached from the Anthropic API) | `10_` | T07 | no (post-generation) |
 | Table 8 | `tab:metatool-results` | `wp0_v040/eval_toolbench_v040.py` | `10_`, `20_`, `30_` | T08 | no |
 | Table 9 | `tab:metatool-tags-results` | `wp0_v040/eval_toolbench_v040.py` with the tags of `metatool_generate_tags.py` and `metatool_generate_query_tags_top5.py` | `10_`, `20_`, `30_` | T09 | no (post-generation) |
-| Table 10, and the hash row and the 128-schema run of Section 4.2 | `tab:e2e` | `wp0_v040/run_e2e_rerun.sh` (`e2e_rerun.py`) for the retrieval rows and the hash row. `eval_toolbench_e2e.py` for the monolithic row and the 128-schema run | `50_`, `56_` | T10a, T10b, T10c, XE2Ea | yes |
+| Table 10, and the hash row and the 128-schema run of Section 4.2 | `tab:e2e` | `wp0_v040/run_e2e_rerun.sh` (`e2e_rerun.py`) for the retrieval rows and the hash row. `eval_toolbench_e2e.py` for the monolithic row and the 128-schema run | `50_`, `56_` | T10a, T10b, T10c, XE2Ea, XE2Ec | yes |
 | Section 4.3, text | none (earlier `tab:token-efficiency`, `tab:tool-scaling`, `tab:token-savings`) | `eval_scalability.py`, `eval_baseline_comparison.py`, `eval_tool_scaling.py` | `10_` | T13, T26 | no |
 | Table 11 | `tab:decomposed-ablation` | `eval_governance_decomposed.py`. Bottom rows: `eval_mandatory_coverage.py` | `10_`, `15_` to `40_` | T17, T17b | no |
 | Table 12 | `tab:invariants` | `eval_invariants.py` (via `run_wp256.sh v042`) | `15_` | T18 | no |
@@ -274,14 +274,15 @@ The paper prints three backend labels differently from the scripts and the resul
 | Table 14 | `tab:robustness` | `eval_tag_noise.py`, `eval_leakage_threat.py`, `eval_query_giveaways.py`, `check_bm25_v042.py` | `15_` to `40_` | T20 | no |
 | Table 15 | `tab:tokens-recall` | `wp0_v040/dump_toolbench_lists.py`, `merge_wp4_lists.py`, `wp4_token_efficiency.py`, `wp4_summary.py` | `10_` to `30_`, `70_` | T21 | no |
 | Table 16 | `tab:hermes` | `hermes/run.py`, `analyze_stage1.py`, `analyze_stage2.py` (see `hermes/REPRODUCE.md`) | `60_` | XH | yes |
-| Table 17 (Appendix A) | `tab:second-tagger` | `authorship/tag.py`, `validate.py`, `eval_tagged.py`, `analyze.py` (see `evals/authorship/README.md`) | `65_` | XAUTH | yes (tagging) |
+| Table 17 (Section 5.2) | `tab:provides` | *(static, it restates results reported in Tables 6, 9, 10 and 16 and Section 4.6)* | none | none | n/a |
+| Table 18 (Appendix A) | `tab:second-tagger` | `authorship/tag.py`, `validate.py`, `eval_tagged.py`, `analyze.py` (see `evals/authorship/README.md`) | `65_` | XAUTH | yes (tagging) |
 | Appendix B, text | none (earlier `tab:retrieval`) | `eval_retrieval.py` | `10_` | T25 | no |
-| Table 18 (Appendix B) | `tab:governance-ablation` | `eval_governance_ablation.py` | `10_` | T16 | no |
-| Table 19 (Appendix D) | `tab:models` | *(static, every model with its identifier and settings)* | none | TM | n/a |
-| Supplement Table S1, and the ReAct numbers of Section 4.2 | `tab:e2e-scale` | `eval_toolbench_react.py`, alone for the Mistral-Nemo cells and via `run_model_full1100.sh` and `run_model_scaffold_nothink.sh` for the Gemma 4 cells, then `grid_from_full1100.py` and `scaffold_vs_single.py` | `56_` | T11, T12 | yes |
-| Supplement Table S2 | `tab:transfer` | `eval_backend_transfer.py` (off-the-shelf rows: the ungated rows of Tables 6 and 8) | `10_` | T23 | no |
-| Supplement Table S3 | `tab:reranker` | `eval_reranker_composition.py`, `eval_framework_baseline.py` | `10_` | T24 | no |
-| Supplement Table S4 | `tab:alpha-sweep` | `eval_alpha_sweep.py` | `10_` | T28 | no |
+| Table 19 (Appendix B) | `tab:governance-ablation` | `eval_governance_ablation.py` | `10_` | T16 | no |
+| Table 20 (Appendix D) | `tab:models` | *(static, every model with its identifier and settings)* | none | TM | n/a |
+| Table 21 (Appendix E), and the ReAct numbers of Section 4.2 | `tab:e2e-scale` | `eval_toolbench_react.py`, alone for the Mistral-Nemo cells and via `run_model_full1100.sh` and `run_model_scaffold_nothink.sh` for the Gemma 4 cells, then `grid_from_full1100.py` and `scaffold_vs_single.py` | `56_` | T11, T12 | yes |
+| Table 22 (Appendix F) | `tab:transfer` | `eval_backend_transfer.py` (off-the-shelf rows: the ungated rows of Tables 6 and 8) | `10_` | T23 | no |
+| Table 23 (Appendix F) | `tab:reranker` | `eval_reranker_composition.py`, `eval_framework_baseline.py` | `10_` | T24 | no |
+| Table 24 (Appendix G) | `tab:alpha-sweep` | `eval_alpha_sweep.py` | `10_` | T28 | no |
 
 Each script writes its result files with a provenance record (Python, numpy, scipy, BEAR version and source sha). The kit writes every output below `$REPRO_OUT` and never into `results/`. `reproduce/verify.py` compares those outputs with the committed files in `results/`, and `reproduce/collect.py` lists every manuscript number with its source file.
 
@@ -292,7 +293,7 @@ evals/                                # evaluation scripts
   # Pet Simulation and the customer-support corpus (deterministic, no LLM)
   eval_retrieval.py                   # Appendix B (text): retrieval by query type
   eval_retrieval_backends.py          # Backend comparison across embeddings
-  eval_governance_ablation.py         # Table 18: F1@10 governance ablation
+  eval_governance_ablation.py         # Table 19: F1@10 governance ablation
   eval_governance_decomposed.py       # Table 11: decomposed governance by backend + ITR row
   eval_mandatory_coverage.py          # Table 11, bottom rows: mandatory-coverage test
   eval_scope_excluded_safety.py       # Earlier safety panel (not in the revised paper)
@@ -301,7 +302,7 @@ evals/                                # evaluation scripts
   eval_tool_scaling.py                # Section 4.3 (text): tool scaling + token savings
   eval_tool_composition.py            # Composer output validation
   eval_ablation.py                    # Parameter sensitivity (alpha, theta, K)
-  eval_alpha_sweep.py                 # Supplement Table S4: alpha weight sweep
+  eval_alpha_sweep.py                 # Table 24 (Appendix G): alpha weight sweep
   compute_petsim_stats.py             # Pet Sim corpus descriptive statistics
 
   # ToolBench + MetaTool retrieval (deterministic, no LLM)
@@ -318,19 +319,19 @@ evals/                                # evaluation scripts
   eval_tag_noise.py                   # Table 14: tag noise
   eval_leakage_threat.py              # Table 14: leakage
   eval_query_giveaways.py             # Table 14: query giveaways
-  eval_backend_transfer.py            # Supplement Table S2: fine-tuned retriever in and out of domain
-  eval_reranker_composition.py        # Supplement Table S3: reranker substitution and composition
-  eval_framework_baseline.py          # Supplement Table S3: LlamaIndex retrieval path
+  eval_backend_transfer.py            # Table 22 (Appendix F): fine-tuned retriever in and out of domain
+  eval_reranker_composition.py        # Table 23 (Appendix F): reranker substitution and composition
+  eval_framework_baseline.py          # Table 23 (Appendix F): LlamaIndex retrieval path
 
   # Anthropic-API metadata generation (produces JSON consumed by the retrieval evals)
   metatool_generate_tags.py           # MetaTool tool-tag generation
   metatool_generate_query_tags.py     # MetaTool per-query top-1 tag generation
   metatool_generate_query_tags_top5.py# MetaTool per-query top-5 tag generation
-  authorship/                         # Table 17: the same tags written again by a second model
+  authorship/                         # Table 18: the same tags written again by a second model
 
   # End-to-end tool selection (requires OpenAI-compatible LLM endpoint)
   eval_toolbench_e2e.py               # Table 10: single-turn end-to-end
-  eval_toolbench_react.py             # Supplement Table S1: ReAct end-to-end
+  eval_toolbench_react.py             # Table 21 (Appendix E): ReAct end-to-end
 
   # Shared utilities
   toolbench_setup.py                  # Download ToolBench and MetaTool data
@@ -360,7 +361,7 @@ no changes to BEAR core (pinned at v0.4.2).
   top-k cut. A post-stage sees only the governed candidate set, so gate
   exclusions and mandatory injections are preserved by construction.
 - `CrossEncoderReranker` — the released `BAAI/bge-reranker-base` as a
-  post-stage. This is the measured composition (Supplement Table S3):
+  post-stage. This is the measured composition (Table 23, Appendix F):
   `eval_reranker_composition.py` runs its arms through this layer, and the
   refactor was verified to reproduce the committed per-query results exactly
   on both corpora.
@@ -384,7 +385,7 @@ composability, not an evaluation; quantitative claims live in
 python evals/eval_retrieval.py                   # Appendix B text (lexical)
 python evals/eval_retrieval.py --semantic        # Appendix B text (semantic)
 python evals/eval_retrieval_backends.py --all    # Backend comparison
-python evals/eval_governance_ablation.py         # Table 18
+python evals/eval_governance_ablation.py         # Table 19
 python evals/eval_governance_decomposed.py       # Table 11
 python evals/eval_scope_excluded_safety.py       # earlier safety panel (not in the revised paper)
 python evals/eval_baseline_comparison.py         # Section 4.3 text (CPA vs BEAR)
@@ -394,7 +395,7 @@ python evals/eval_tool_scaling.py                # Section 4.3 text
 python evals/eval_tool_composition.py            # Composer validation
 python evals/eval_ablation.py                    # Parameter sensitivity (lexical)
 python evals/eval_ablation.py --semantic         # Parameter sensitivity (semantic)
-python evals/eval_alpha_sweep.py                 # Supplement Table S4
+python evals/eval_alpha_sweep.py                 # Table 24 (Appendix G)
 
 # ToolBench + MetaTool retrieval (deterministic; requires toolbench_setup.py first)
 python evals/eval_toolbench.py --latex           # Tables 6, 8, 9
@@ -402,7 +403,7 @@ python evals/eval_toolbench_inferred_categories.py   # Table 7 (top-1)
 python evals/eval_toolbench_multitag_categories.py   # Table 7 (multi-tag)
 python evals/eval_toolbench_top5_categories.py       # Table 7 (top-5)
 
-# Supplement Table S1 (monolithic configurations vs governance, full 1,100 queries, LLM required).
+# Table 21, Appendix E (monolithic configurations vs governance, full 1,100 queries, LLM required).
 # Mistral cells reuse the Table 10 and ReAct runs. Gemma models (~4-9 h each per driver):
 MODEL=gemma4:31b LABEL=g4-31b bash evals/run_model_scaffold_nothink.sh   # scaffold, native off
 MODEL=gemma4:31b LABEL=g4-31b bash evals/run_model_full1100.sh           # native-reasoning conditions
@@ -418,7 +419,7 @@ bash evals/verify_empty_guard.sh
 python evals/eval_toolbench_e2e.py --all \       # Table 10
     --model mistral-nemo \
     --base-url http://127.0.0.1:11434/v1
-python evals/eval_toolbench_react.py \           # Supplement Table S1 (Mistral-Nemo cells)
+python evals/eval_toolbench_react.py \           # Table 21, Appendix E (Mistral-Nemo cells)
     --model mistral-nemo \
     --base-url http://127.0.0.1:11434/v1
 ```

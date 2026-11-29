@@ -1,0 +1,94 @@
+{
+ "plan": "evals/cap128/PLAN.md",
+ "query_set": {
+  "rule": "recall 1 in the 128-schema run on mistral-nemo-131k",
+  "n": 24,
+  "indices": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   111,
+   161
+  ],
+  "same_as_32k_run": true
+ },
+ "primary_exact": {
+  "with_128": {
+   "correct": 20,
+   "n": 24,
+   "accuracy": 0.8333333333333334
+  },
+  "with_3225": {
+   "correct": 6,
+   "n": 24,
+   "accuracy": 0.25
+  },
+  "mcnemar": {
+   "n10_right_with_128_only": 14,
+   "n01_right_with_3225_only": 0,
+   "p_two_sided": 0.0001220703125
+  }
+ },
+ "secondary_tool": {
+  "with_128": {
+   "correct": 23,
+   "n": 24,
+   "accuracy": 0.9583333333333334
+  },
+  "with_3225": {
+   "correct": 6,
+   "n": 24,
+   "accuracy": 0.25
+  },
+  "mcnemar": {
+   "n10_right_with_128_only": 17,
+   "n01_right_with_3225_only": 0,
+   "p_two_sided": 1.52587890625e-05
+  }
+ },
+ "check_window_32k_vs_131k": {
+  "queries": 1100,
+  "exact_differs": 0,
+  "tool_differs": 0,
+  "note": "not for the paper (plan, Part 2)"
+ },
+ "_provenance": {
+  "script": "reproduce/derive/cap128_same_queries.py",
+  "written_utc": "2026-11-28T16:48:09+00:00",
+  "artifacts_commit": "b53d21b8cafb3b5abf99db8c6b4808e694cff017",
+  "inputs": [
+   {
+    "path": "/home/snhwang/tist-repro/e2e_long/monolithic/evals/results/toolbench_e2e_scores_partial.json",
+    "sha256": "da6b8d665f77f56569a45d8dd78c4b4c3e1f11c2aa1ff710da793216d50c4083"
+   },
+   {
+    "path": "/home/snhwang/tist-repro/e2e_long/monolithic-cap128-131k/evals/results/toolbench_e2e_scores_partial.json",
+    "sha256": "5ba550e8bb0777792cca2ad05e3b1f0d26b8e82960fdfcfeba35a1258749ab6b"
+   },
+   {
+    "path": "/home/snhwang/tist-repro/e2e_long/monolithic-cap128/evals/results/toolbench_e2e_scores_partial.json",
+    "sha256": "4d44342d02095a0838338c70596c79794b8ec388066de6543cca3dd6f19807d9"
+   }
+  ],
+  "bear_version": "0.4.2"
+ }
+}
