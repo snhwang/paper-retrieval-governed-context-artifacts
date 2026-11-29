@@ -274,7 +274,7 @@ The paper prints three backend labels differently from the scripts and the resul
 | Table 14 | `tab:robustness` | `eval_tag_noise.py`, `eval_leakage_threat.py`, `eval_query_giveaways.py`, `check_bm25_v042.py` | `15_` to `40_` | T20 | no |
 | Table 15 | `tab:tokens-recall` | `wp0_v040/dump_toolbench_lists.py`, `merge_wp4_lists.py`, `wp4_token_efficiency.py`, `wp4_summary.py` | `10_` to `30_`, `70_` | T21 | no |
 | Table 16 | `tab:hermes` | `hermes/run.py`, `analyze_stage1.py`, `analyze_stage2.py` (see `hermes/REPRODUCE.md`) | `60_` | XH | yes |
-| Table 17 (Section 5.2) | `tab:provides` | *(static, it restates results reported in Tables 6, 9, 10 and 16 and Section 4.6)* | none | none | n/a |
+| Table 17 (Section 5.1) | `tab:provides` | *(static, it restates results reported in Tables 6, 9, 10 and 16 and Section 4.6)* | none | none | n/a |
 | Table 18 (Appendix A) | `tab:second-tagger` | `authorship/tag.py`, `validate.py`, `eval_tagged.py`, `analyze.py` (see `evals/authorship/README.md`) | `65_` | XAUTH | yes (tagging) |
 | Appendix B, text | none (earlier `tab:retrieval`) | `eval_retrieval.py` | `10_` | T25 | no |
 | Table 19 (Appendix B) | `tab:governance-ablation` | `eval_governance_ablation.py` | `10_` | T16 | no |

@@ -346,7 +346,7 @@ ITEMS: list[dict] = [
     {"id": "AE", "label": "Appendix C, ITR configuration", "status": "static",
      "what": "ITR settings (instruction-tool-retrieval 0.1.1). Values in T16 and T17", "script": "none",
      "sources": [], "extract": []},
-    {"id": "TP", "label": "tab:provides (Table 17, Section 5.2)", "status": "static",
+    {"id": "TP", "label": "tab:provides (Table 17, Section 5.1)", "status": "static",
      "what": "what BEAR provides at each level, restating results reported in Tables 6, 9, 10 and 16 and Section 4.6",
      "script": "none", "sources": [], "extract": []},
     {"id": "TM", "label": "tab:models (Table 20, Appendix D)", "status": "static",
