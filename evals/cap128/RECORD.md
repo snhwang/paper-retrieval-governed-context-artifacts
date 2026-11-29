@@ -34,8 +34,9 @@ What was decided and done under `PLAN.md` in this folder. The plan itself is not
 - 809 rgc-90 failed. `verify.py` found no file outside its tolerance but two required files not run, and `collect.py` found item T19 incomplete. The two files are the ones moved aside. After the update they equal the committed copies, so the assembly no longer saw them as outputs of Scott's run. This is the case `reproduce/lib/outputs_equal_committed.txt` exists for (20 Nov), and both are now listed there with their blob hashes. The moved copies have the same blobs.
 - The kit now reads the 128-schema figures from the 131k run (`paper_map.py` CAP128), and lists the comparison as item XE2Ec. `MANIFEST.md` has the rows. A check run of `collect.py` on the assembled tree (to a scratch folder) finds XE2Ea, XE2Ec and T16len complete.
 
-## Still to do
+## Done (28 Nov 2026)
 
-- Scott queues rgc-70 and rgc-90 again (CPU only), so his numbers file carries XE2Ec and the check passes.
-- The paper's Section 4.2 paragraph follows the plan.
+- The paper's Section 4.2 paragraph reports the comparison on the same 24 queries (paper repo a889faa).
+- Scott's block rgc-asm2 (22:29 EST) queued 836 rgc-70 and 837 rgc-90. They waited on the workstation's QOS memory, and at Scott's word the session lowered both to 4G (22:47). 836 ran 22:48:08 to 22:48:40 and 837 22:48:42 to 22:50:57. The check found FAIL 0, NOT RUN 0, PASS 444, and `collect.py` 52 items, all complete, XE2Ec included.
+- The outputs of jobs 807 and 808 are committed byte for byte (artifacts 462a391).
 - After the runs, the paper text, `collect.py` and `MANIFEST.md` follow the plan.
