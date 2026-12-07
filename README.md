@@ -114,7 +114,7 @@ selected with `--base-url` / `--model`.
 
 Table 10 and the Mistral-Nemo cells of Table 21 (Appendix E) were produced with
 **Mistral-Nemo-Instruct-2407 (12B) at `Q4_0` quantization, served by
-[Ollama](https://ollama.com)**. The Gemma 4 cells of Table S1 came from Ollama
+[Ollama](https://ollama.com)**. The Gemma 4 cells of Table 21 came from Ollama
 too (`gemma4:12b`, `gemma4:31b`). The revision reran every end-to-end result in
 November 2026 on tags that add only a fixed window to these builds
 (`mistral-nemo-32k`, `mistral-nemo-131k`, `gemma4-12b-131k`, `gemma4-31b-131k`).
@@ -247,9 +247,9 @@ the script's header. Serving `bf16` needs ~24GB of weights against `Q4_0`'s
 
 ## Table-to-Script Mapping
 
-This map follows the revised manuscript (TIST round 2) as built on 28 Nov 2026. The article has Tables 1 to 24. Appendices E to G, with Tables 21 to 24, were an online Supplement until 28 Nov. Every retrieval result and every end-to-end result of the revision runs on BEAR v0.4.2. The end-to-end results (Table 10, the end-to-end text of Section 4.2 and Table 21, Appendix E) were rerun in November 2026 under `evals/e2e_rerun/PLAN.md`, and `results/v042/README_E2E_RERUNS.md` lists those runs. `reproduce/` reruns all of them by hand and records each run. `reproduce/MANIFEST.md` is the full map. It covers every table, figure and in-text number, the exact command, the output file, and whether a number comes from this revision or is kept from the July and August 2026 runs. Static tables and the figures have no backing script.
+This map follows the revised manuscript (TIST round 2) as built on 7 Dec 2026. The article has Tables 1 to 24. Appendices A to G, with Tables 18 to 24, are a separate supplementary file with the same numbering. Every retrieval result and every end-to-end result of the revision runs on BEAR v0.4.2. The end-to-end results (Table 10, the end-to-end text of Section 4.2 and Table 21, Appendix E) were rerun in November 2026 under `evals/e2e_rerun/PLAN.md`, and `results/v042/README_E2E_RERUNS.md` lists those runs. `reproduce/` reruns all of them by hand and records each run. `reproduce/MANIFEST.md` is the full map. It covers every table, figure and in-text number, the exact command, the output file, and whether a number comes from this revision or is kept from the July and August 2026 runs. Static tables and the figures have no backing script.
 
-The kit files (`reproduce/MANIFEST.md`, `reproduce/README.md`, `reproduce/lib/paper_map.py`) follow the same numbering. `run_evals.sh` still prints the table numbers of the first submission in its progress lines. Labels and kit ids do not change. T14 and T15 belong to tables that the revision later removed. Their scripts and committed outputs remain. The kit's other ids are in-text numbers, listed in the MANIFEST.
+The kit files (`reproduce/MANIFEST.md`, `reproduce/README.md`, `reproduce/lib/paper_map.py`) follow the same numbering. `run_evals.sh` is the original runner. Its progress lines give the revised paper's table and section numbers, and `reproduce/` is the runner for the revised paper. Labels and kit ids do not change. T14 and T15 belong to tables that the revision later removed. Their scripts and committed outputs remain. The kit's other ids are in-text numbers, listed in the MANIFEST.
 
 The paper prints three backend labels differently from the scripts and the result files. Nemotron-Embed, Qwen3-Embedding-0.6B and Qwen3-Embedding-4B in the paper are `Nemotron`, `Qwen3-0.6B` and `Qwen3-4B` in the result keys (for example `BEAR+Qwen3-4B (gov)`), and `nemotron`, `qwen3-0.6b` and `qwen3-4b` in the backend options. The models are the same. The paper's labels say that they are embedding models. Appendix D of the paper (Table 19) lists every model with its identifier, precision or quantization, server and settings.
 

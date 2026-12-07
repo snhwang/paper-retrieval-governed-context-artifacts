@@ -6,12 +6,12 @@ Marks follow one rule per row. A mark is Partial when the capability exists but 
 
 ## 1. Compact table
 
-| Feature | Vector-store metadata filters (LlamaIndex `MetadataFilters`, Chroma `where`) | LangChain tool retrieval | LlamaIndex tool retrieval | ITR (Franko) | Hermes Agent tool search | NeMo Guardrails | BEAR |
+| Feature | Vector-store metadata filters (LlamaIndex `MetadataFilters`, Chroma `where`) | LangChain tool retrieval | LlamaIndex tool retrieval | ITR (Franko) | Hermes Agent | NeMo Guardrails | BEAR |
 |---|---|---|---|---|---|---|---|
 | A. Hard gate declared on each item (all required tags in context) | Partial | No | No | No | Partial | No | Yes |
 | B. Soft path beside the gate | Partial | Partial | Partial | Partial | Partial | No | Yes |
 | C. One schema for instructions and tools | Partial | No | No | Partial | No | No | Yes |
-| D. Mandatory items exempt from budget or top-k | No | Partial | Yes | Partial | Yes | No | Yes |
+| D. Mandatory items exempt from budget or top-k | No | Partial | Yes | Yes | Yes | No | Yes |
 | E. Declared conflicts or supersedes, resolved deterministically | No | No | No | No | Partial† | No | Yes |
 | F. Declared dependencies with closure | No | No | No | No | Partial† | No | Yes |
 | G. Stated formal properties of selection, with tests | No | No | No | Partial | Partial | No | Yes |
@@ -48,7 +48,7 @@ Sources read for this column.
 
 | Row | Mark | Evidence |
 |---|---|---|
-| A | No | Filters belong to the query, not to the records. In LlamaIndex the query object carries `filters: Optional[MetadataFilters] = None` [L1, line 257]. Chroma says "The `where` argument in `get` and `query` is used to filter records by their metadata" [C1]. A record cannot state "admit me only if the context holds tags X and Y". The `ALL` operator does not do this either. `ALL = "all"  # Contains all (array of strings)` [L1, line 76] tests that the record's list contains every query value. That is the reverse direction of a requirement gate. See the emulation note below the table. |
+| A | Partial | Partial since 19 Nov (section 5). A store can express the gate when each item stores its required tags and the caller builds the filter for each query, as the paper's own baseline does. The store has no gate that an item declares. Filters belong to the query, not to the records. In LlamaIndex the query object carries `filters: Optional[MetadataFilters] = None` [L1, line 257]. Chroma says "The `where` argument in `get` and `query` is used to filter records by their metadata" [C1]. A record cannot state "admit me only if the context holds tags X and Y". The `ALL` operator does not do this either. `ALL = "all"  # Contains all (array of strings)` [L1, line 76] tests that the record's list contains every query value. That is the reverse direction of a requirement gate. See the emulation note below the table. |
 | B | Partial | Retrieval is a filter followed by similarity top-k over the survivors. The in-memory store says "Prefilter nodes based on the query filter and node ID restrictions" [L3, line 260]. There is no second path. A record that passes the filter still has to win on similarity. A record that lacks the filtered key fails most operators. The in-memory store returns true for a missing value only for `NE` and `NIN` [L2, line 118]. Chroma's `$nin` matches "(or the attribute's key is not present)" [C1]. |
 | C | Partial | A record is text plus metadata, so prompt fragments and tool descriptions can share one collection with a type field. The store has no notion of a tool (no callable, no parameter schema). It does not route results to a system prompt or to a tools array. |
 | D | No | A query returns the filtered top-k. Neither `MetadataFilters` [L1] nor Chroma's `where` [C1] has a pinned or always-returned record. |
@@ -82,7 +82,7 @@ The old LangGraph how-to for many tools (https://langchain-ai.github.io/langgrap
 | E | No | Neither tools nor store items have relation fields [B1, B2]. |
 | F | No | Same reason as E. |
 | G | No | No property of selection is stated [B1]. |
-| H | No | bigtool builds its executor over the whole registry, `tool_node = ToolNode(tool for tool in tool_registry.values())` [B2, line 99]. It routes every non-retrieval call to that node without checking `selected_tool_ids` [B2, lines 129 to 148]. LangChain's `HumanInTheLoopMiddleware` can "Pause agent execution for human approval, editing, or rejection of tool calls before they execute" [M1]. It is configured per tool name and is not linked to retrieval. |
+| H | Partial‡ | Partial since 19 Nov (section 5), through agent middleware, not the tool retriever. bigtool builds its executor over the whole registry, `tool_node = ToolNode(tool for tool in tool_registry.values())` [B2, line 99]. It routes every non-retrieval call to that node without checking `selected_tool_ids` [B2, lines 129 to 148]. LangChain's `HumanInTheLoopMiddleware` can "Pause agent execution for human approval, editing, or rejection of tool calls before they execute" [M1]. It is configured per tool name and is not linked to retrieval. |
 | I | Partial | bigtool answers each retrieval call with a tool message `f"Available tools: {tool_names}"` [B2, line 38]. The agent learns what was retrieved. It is not told what was withheld or why. |
 | J | Partial | bigtool keeps `selected_tool_ids` in graph state [B2, line 22], and LangGraph checkpoints support replay [TT]. Replay re-runs nodes, so "LLM calls, API requests, and interrupts fire again and may return different results" [TT]. No selection reasons are stored. Nothing verifies a past decision. |
 
@@ -133,7 +133,7 @@ The repository has 6 commits. The last is dated 2025-09-30. `main` therefore equ
 | I | Partial | The paper's routing note tells the model that tools are hidden and to request "tool discovery" if needed [P, §3.6]. It does not say which tools are hidden or why. The 0.1.1 routing note only gives a count, `f"You have access to {num_tools} tools. ..."` [S3]. |
 | J | No | The paper recommends "Log selected chunks/tools, sufficiency scores, fallbacks, and errors" [P, §12]. The library's `log_retrieval` helper records counts and a confidence value, not item IDs. `ITR.step()` does not call it [S2]. Replay and verification are not described. |
 
-### 2.5 Hermes Agent tool search (Nous Research, v0.22.x)
+### 2.5 Hermes Agent (Nous Research, v0.22.x)
 
 Sources read for this column. All are at tag v0.22.2, the version in the manuscript. The tool-search page at v0.22.5 is identical except for one connectors paragraph.
 - [H1] Tool Search page, source. https://github.com/NousResearch/hermes-agent/blob/v0.22.2/website/docs/user-guide/features/tool-search.md (rendered at https://hermes-agent.nousresearch.com/docs/user-guide/features/tool-search)
@@ -155,7 +155,7 @@ Confirmed mechanism. Tool search defers MCP and non-core plugin tools, plus buil
 | G | Partial | The docs state behavior rules, such as "an exact tool-name query always matches" and the toolset scoping rule [H1]. The regression suite checks them on fixed cases (`test_exact_name_match_bypasses_coverage`, `test_search_catalog_is_scoped_to_session_toolsets`, `test_core_tools_never_defer`) [H5]. The rules are not stated formally. There are no randomized or property-based tests. |
 | H | Partial | One rule is shared by discovery and execution. "`tool_search`, `tool_describe`, and `tool_call` only ever see and invoke tools the session was actually granted" [H1]. When `tool_call` runs, "Pre-tool-call hooks, guardrails, approval prompts, and post-tool-call hooks all run against the real tool name" [H1]. Each entry "gets its own scope check, schema validation, hooks, approval and result" [H1]. A `pre_tool_call` hook can block or approve. A "`block` requires a non-empty `message` and short-circuits the tool with that text as the error returned to the model" [H2, line 572]. The shared rule is only the session's toolset grant. Hook and approval policies are configured separately from tool search, which has no per-item rule to re-check. |
 | I | Partial | At tier 1 the bridge carries "a skills-style manifest of every deferred tool (name + short description, degrading to names-only when over budget)" [H1]. An empty search group "includes an `available_sources` summary of the connected servers so a lexical miss is not mistaken for a missing capability" [H1]. Tools removed by `check_fn` are "silently excluded" [H3]. No notice says that a tool is withheld in this context, or why. A hook's block message is the native channel for such a reason [H2]. |
-| J | ND | The tool-search page describes no record of search or deferral decisions [H1]. Hermes keeps sessions ("FTS5 session search with LLM summarization for cross-session recall", README), and the activity feed shows the unwrapped tool [H1]. Replay or verification of selection decisions is not documented. |
+| J | Partial | Partial since 19 Nov (section 5). Hermes v0.22.2 documents session storage of every message with its `tool_calls`. The tool-search page describes no record of search or deferral decisions [H1]. Hermes keeps sessions ("FTS5 session search with LLM summarization for cross-session recall", README), and the activity feed shows the unwrapped tool [H1]. Replay or verification of selection decisions is not documented. |
 
 ### 2.6 NVIDIA NeMo Guardrails
 
@@ -225,15 +225,15 @@ Sources read for this column. The docs default to "Latest". The newest release i
 
 ## 4. Cells not fully settled
 
-1. **Hermes, rows E and F (scope of the column).** The user framed the column as tool search. Tool search alone has no conflicts, supersedes or dependencies, so E and F would be No. The Partial marks come from Hermes skills (`fallback_for_*`, `requires_*`). A Hermes-aware reviewer may count those. Decide whether the column means "tool search" or "Hermes Agent". Row A stays Partial either way, because `check_fn` applies to tools.
+1. **Hermes, rows E and F (scope of the column).** The user framed the column as tool search. Tool search alone has no conflicts, supersedes or dependencies, so E and F would be No. The Partial marks come from Hermes skills (`fallback_for_*`, `requires_*`). A Hermes-aware reviewer may count those. Decide whether the column means "tool search" or "Hermes Agent". Row A stays Partial either way, because `check_fn` applies to tools. Settled. The column is Hermes Agent, as in the paper's Table 1, whose footnote says that E and F come through Hermes skills, not tool search.
 2. **Hermes, row A detail.** The docs do not say whether a `requires_toolsets` list means all of the listed toolsets or any of them. They say only that the skill is hidden "when the listed toolsets are unavailable".
 3. **LlamaIndex tool retrieval, row D.** The Yes rests on source code (`tools` plus `tool_retriever` are combined). The field's own description says the retriever "can be provided instead of tools". If the paper should count only documented behavior, mark Partial.
 4. **LlamaIndex tool retrieval, row H.** The Partial rests on source code. The call-time check re-runs the retriever with the tool name as the query. A strict reading of "same rules" could make this No. I kept Partial because the check does block calls with an error.
 5. **LangChain column, which component.** Marks use `langgraph-bigtool` for embedding retrieval. Row D is Partial only because of `LLMToolSelectorMiddleware`'s `always_include`, which is LLM-based. For embedding retrieval alone, D is No. LangChain also has `ProviderToolSearchMiddleware`, which defers tools behind a model provider's server-side search. I did not evaluate it as a separate column.
 6. **NeMo, rows E and F.** I did not check Colang 2.x flow-level features such as flow priorities or overrides. They concern dialog flows, not context items, so they should not change the marks. A reviewer might still raise them.
 7. **NeMo, row H.** The tool-call allowlist exists only on the experimental IORails engine. On the default `LLMRails` engine the docs show execution rails (`check tool input`, `check tool output`) but I did not read what those flows check.
-8. **ITR, paper versus library.** The paper describes an always-on overlay, confidence-gated fallback and a discovery request. Library 0.1.1 implements less (no overlay text, placeholder confidence, fallback only from the CLI). Marks for B, D and I describe both. If the paper should cite only the paper's design, D and I stay Partial. If only the library, I would drop to No and D to Partial at best (token reservation only).
-9. **Hermes, row J.** ND. The docs say nothing about records of tool-search decisions. Session transcripts exist, but I found no documented replay or verification.
+8. **ITR, paper versus library.** The paper describes an always-on overlay, confidence-gated fallback and a discovery request. Library 0.1.1 implements less (no overlay text, placeholder confidence, fallback only from the CLI). Marks for B, D and I describe both. If only the library, I would drop to No and D to Partial at best (token reservation only). Settled 28 Nov. The marks credit the paper's design, as the caption of the paper's Table 1 says. Under that rule D is Yes, because the paper's Algorithm 1 (p. 14) assembles the safety overlay outside the budget, and I stays Partial. This note first said D stays Partial, before Algorithm 1 was read.
+9. **Hermes, row J.** ND. The docs say nothing about records of tool-search decisions. Session transcripts exist, but I found no documented replay or verification. Settled 19 Nov as Partial (section 5).
 10. **Chroma emulation note.** Chroma does not document how `$not_contains` treats a record that lacks the key. This affects only the emulation note in 2.1, not the marks.
 
 ## 5. Changes after the check of 19 Nov 2026
@@ -246,6 +246,14 @@ A reviewer agent re-read every cell against the public sources on 19 Nov 2026, a
 - **Rows E and F, NeMo Guardrails.** This file always said No. The manuscript's table said ND by mistake and now says No. Colang 2 has flow priorities and override flows, which act on dialog flows, not on context items.
 - **Row I, NeMo Guardrails, and versions.** The marks are for v0.24.1, and the NeMo links above are now pinned to it. v0.25.0 (released 2026-11-19) adds a hooks server whose deny carries a reason for the agent's model ("with the reason prefixed with `NeMo Guardrails: `", https://docs.nvidia.com/nemo/guardrails/latest/run-guardrailed-inference/using-hooks-server/results-and-errors.md). Row I would be Partial at v0.25.0. The table's caption says so.
 - **Section 4, item 2 is settled.** The Hermes docs do say it: a skill "is hidden when ANY listed toolset is not available" (`creating-skills.md` at v0.22.2).
-- **ITR, rows D and I.** Still Partial, crediting the paper's design. The released library 0.1.1 implements less, and the table's caption now says so.
+- **ITR, row I.** Still Partial, crediting the paper's design. The released library 0.1.1 implements less, and the table's caption now says so. Row D changed on 28 Nov (section 6).
 - Not changed: LangChain row D (Partial. `always_include` exists only in the LLM-based selector) and LlamaIndex row J (No. It keeps no selection list).
 - Later versions seen on 19 Nov: Hermes Agent v0.23.2 (no cell changes), langchain 1.5.2, llama-index-core 0.14.26 (the cited file is unchanged).
+
+## 6. Changes of 7 Dec 2026
+
+An external pre-submission review found that this file still disagreed with the paper's Table 1 in places. The marks of Table 1 did not change. This file now matches them.
+
+- **Row D, ITR: Partial to Yes in the compact table.** Table 1 has said Yes since 28 Nov. ITR's paper places a "Safety/Legal overlay (always on, small)" in every prompt (section 3.6), and its Algorithm 1 (p. 14) assembles it outside the budget. Section 2.4 already said Yes. The marks credit the paper's design, as Table 1's caption says. The released library 0.1.1 reserves tokens for the overlay but does not insert it.
+- **Section 2 tables.** Rows A (vector-store filters), H (LangChain) and J (Hermes) now carry the marks that section 5 records and Table 1 prints (Partial, Partial‡, Partial).
+- **Column name.** The column is Hermes Agent, as in Table 1, not Hermes Agent tool search. Section 4, items 1, 8 and 9 now say how they were settled.
