@@ -25,6 +25,11 @@ Runs launched by agents are not reported results. That covers the agent-run stag
 
 **Servers.** Both run in Docker on the Windows side. `scripts/expected/stage1_v2.json` and `stage2.json` hold the exact values, and `provenance_check.py` compares them with the live servers.
 - Port 8355 runs SGLang 0.5.21, serving `unsloth/Qwen3.8-27B-NVFP4` at revision `f0b7c9e722f5565102fff8481c99e4d86ae099c7`. The image is `sha256:b1259f3e...`. Settings are `kv_cache_dtype fp8_e4m3`, `random_seed 1`, `enable_cache_report true`, `tool_call_parser qwen3_coder`, `reasoning_parser qwen3`, `dtype auto` and `tp_size 1`. The runner posts `/flush_cache` before every cell and waits for HTTP 200, so no other client should use 8355 during a grid.
+- Sampling and thinking are left at their defaults. The worker and the cell configs set no temperature and no reasoning option.
+  - Hermes 0.22.2 sends no temperature. With no effort set, its `custom` provider profile sends `reasoning_effort: "medium"`.
+  - SGLang runs with `sampling_defaults model` (recorded in each run root's `provenance.json`). With no temperature in the request, it takes temperature 1.0, top-p 0.95 and top-k 20 from the model's `generation_config.json` at the revision above.
+  - SGLang passes the effort to the model's own chat template (no `chat_template` override). That template starts every reply in thinking mode unless `enable_thinking` is false, and nothing sets it. Effort medium adds no reasoning instruction to the system prompt.
+  - So the executor thinks at effort medium, at temperature 1.0. This holds for stage 1 and all three stage-2 blocks. To repeat the paper's runs, set none of these on the server or in the configs.
 - Port 8360 runs the embedder `nvidia/llama-nemotron-embed-vl-1b-v2` (dimension 2048), image `sha256:6eec0ff4...`. Another client may share it, and slow calls are normal.
 
 **Memory.**
