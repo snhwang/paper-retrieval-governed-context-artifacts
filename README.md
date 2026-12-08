@@ -455,7 +455,7 @@ against themselves and trivially "match."
 
 ## Regenerating LLM-Generated Metadata
 
-Table 7 (LLM-inferred ToolBench categories) and Table 9 (MetaTool tag variants) use tag JSON that was generated once via the Anthropic Messages API and then committed. The retrieval evals that consume this JSON are deterministic. Only the generation step needs an API key. Table 17 repeats the tagging with a second, locally served model (`evals/authorship/README.md`).
+Table 7 (LLM-inferred ToolBench categories) and Table 9 (MetaTool tag variants) use tag JSON that was generated once via the Anthropic Messages API and then committed. The retrieval evals that consume this JSON are deterministic. Only the generation step needs an API key. Table 18 repeats the tagging with a second, locally served model (`evals/authorship/README.md`).
 
 To regenerate:
 
