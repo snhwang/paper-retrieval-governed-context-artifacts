@@ -251,7 +251,7 @@ This map follows the revised manuscript (TIST round 2) as built on 7 Dec 2026. T
 
 The kit files (`reproduce/MANIFEST.md`, `reproduce/README.md`, `reproduce/lib/paper_map.py`) follow the same numbering. `run_evals.sh` is the original runner. Its progress lines give the revised paper's table and section numbers, and `reproduce/` is the runner for the revised paper. Labels and kit ids do not change. T14 and T15 belong to tables that the revision later removed. Their scripts and committed outputs remain. The kit's other ids are in-text numbers, listed in the MANIFEST.
 
-The paper prints three backend labels differently from the scripts and the result files. Nemotron-Embed, Qwen3-Embedding-0.6B and Qwen3-Embedding-4B in the paper are `Nemotron`, `Qwen3-0.6B` and `Qwen3-4B` in the result keys (for example `BEAR+Qwen3-4B (gov)`), and `nemotron`, `qwen3-0.6b` and `qwen3-4b` in the backend options. The models are the same. The paper's labels say that they are embedding models. Appendix D of the paper (Table 19) lists every model with its identifier, precision or quantization, server and settings.
+The paper prints three backend labels differently from the scripts and the result files. Nemotron-Embed, Qwen3-Embedding-0.6B and Qwen3-Embedding-4B in the paper are `Nemotron`, `Qwen3-0.6B` and `Qwen3-4B` in the result keys (for example `BEAR+Qwen3-4B (gov)`), and `nemotron`, `qwen3-0.6b` and `qwen3-4b` in the backend options. The models are the same. The paper's labels say that they are embedding models. Appendix D of the paper (Table 20) lists every model with its identifier, precision or quantization, server and settings.
 
 | Paper | Label | Backing script(s) in `evals/` | Kit script | Kit id | LLM required |
 |:--|:--|:--|:--|:--|:--:|
