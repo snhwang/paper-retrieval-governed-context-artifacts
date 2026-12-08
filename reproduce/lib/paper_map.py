@@ -280,7 +280,7 @@ ITEMS: list[dict] = [
      "script": "60_hermes.sh",
      "sources": ["hermes/results/stage1/tables.md", "hermes/results/stage2/tables.md"],
      "extract": [("text", {"path": "hermes/results/stage1/tables.md"}), ("text", {"path": "hermes/results/stage2/tables.md"})]},
-    {"id": "XAUTH", "label": "tab:second-tagger (Table 18, Appendix A.3) and Sec 4.1, authorship ablation (WP6): Sonnet 4.6 against Qwen3.8-27B as the tagger", "status": "b",
+    {"id": "XAUTH", "label": "tab:second-tagger (Table 18, Appendix A.2) and Sec 4.1, authorship ablation (WP6): Sonnet 4.6 against Qwen3.8-27B as the tagger", "status": "b",
      "what": "the five tag sets written again by a second model family, every call validated, tagger agreement, "
              "and MetaTool+Tags, MetaTool+QueryTags-top5 (seven backends) and Table 7 (BGE) under both taggers, "
              "with the governed-minus-ungated effect under each",
